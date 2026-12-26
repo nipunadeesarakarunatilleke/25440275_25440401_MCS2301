@@ -1,0 +1,13 @@
+Expr    = "let" IDENT "=" Expr "in" Expr
+        | "let" "fun" IDENT "(" IDENT ")" "=" Expr "in" Expr
+        | "if" Expr "then" Expr "else" Expr
+        | Or ;
+Or      = Or "or" And | And ;
+And     = And "and" Not | Not ;
+Not     = "not" Not | Compare ;
+Compare = Sum ( "<" | "==" ) Sum | Sum ;
+Sum     = Sum ( "+" | "-" ) Term | Term ;
+Term    = Term ( "*" | "/" | "%" ) Unary | Unary ;
+Unary   = "-" Unary | Power ;
+Power   = Power "^" Factor | Factor ;
+Factor  = INT | "true" | "false" | IDENT | IDENT "(" Expr ")" | "(" Expr ")" ;
