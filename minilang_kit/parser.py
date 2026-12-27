@@ -53,7 +53,6 @@ class Parser:
         return node
 
     def parse_expr(self) -> Node:
-        # TODO: implement your grammar, starting from the lowest-precedence
         # level (let / if / fun, then or, and, not, comparison, ...).
         return self.parse_sum()
 
