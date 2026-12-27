@@ -55,7 +55,25 @@ class Parser:
     def parse_expr(self) -> Node:
         # TODO: implement your grammar, starting from the lowest-precedence
         # level (let / if / fun, then or, and, not, comparison, ...).
-        return self.parse_unary()
+        return self.parse_sum()
+
+    def parse_sum(self) -> Node:
+        # Sum = Sum ( "+" | "-" ) Term | Term, as a loop
+        left = self.parse_term()
+        while self.check("OP", "+") or self.check("OP", "-"):
+            op = self.advance().value
+            right = self.parse_term()
+            left = BinOp(op, left, right)
+        return left
+
+    def parse_term(self) -> Node:
+        # Term = Term ( "*" | "/" | "%" ) Unary | Unary, as a loop
+        left = self.parse_unary()
+        while self.check("OP", "*") or self.check("OP", "/") or self.check("OP", "%"):
+            op = self.advance().value
+            right = self.parse_unary()
+            left = BinOp(op, left, right)
+        return left
 
     def parse_unary(self) -> Node:
         # Unary = "-" Unary | Power
