@@ -1,0 +1,7 @@
+Sentence 1: 8 - 3 - 2
+Grouping:   (8 - 3) - 2
+Tree: [Expr [Or [And [Not [Compare [Sum [Sum [Sum [Term [Unary [Power [Factor '8']]]]] '-' [Term [Unary [Power [Factor '3']]]]] '-' [Term [Unary [Power [Factor '2']]]]]]]]]];
+
+Sentence 2: - 2 ^ 2 % x
+Grouping:   (-(2 ^ 2)) % x
+Tree: [Expr [Or [And [Not [Compare [Sum [Term [Term [Unary '-' [Unary [Power [____ [____ '2']] '____' [____ '2']]]]] '%' [Unary [Power [Factor 'x']]]]]]]]]];
