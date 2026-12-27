@@ -5,3 +5,7 @@ Tree: [Expr [Or [And [Not [Compare [Sum [Sum [Sum [Term [Unary [Power [Power [Po
 Sentence 2: - 2 ^ 2 * 3
 Grouping:   (-(2 ^ 2)) * 3
 Tree: [Expr [Or [And [Not [Compare [Sum [Term [Term [Unary '-' [Unary [Power [Power [Factor '2']] '^' [Factor '2']]]]] '*' [Unary [Power [Factor '3']]]]]]]]]]
+
+Sentence 3: ( 1 + 2 ) * 3
+Grouping:   (1 + 2) * 3
+Tree: [Expr [Or [And [Not [Compare [Sum [Term [Term [Unary [Power [Factor '(' [Expr [Or [And [Not [Compare [Sum [Sum [Term [Unary [Power [Factor '1']]]]] '+' [Term [Unary [Power [Factor '2']]]]]]]]]] ')']]]] '*' [Unary [Power [Factor '3']]]]]]]]]];
