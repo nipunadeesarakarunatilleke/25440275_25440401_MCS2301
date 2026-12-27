@@ -5,7 +5,7 @@ in the required format. Write one parse_... method per nonterminal of your
 grammar (grammar.ebnf), and rewrite left-recursive rules as loops
 (left-associative) or right recursion (right-associative).
 """
-from .ast_nodes import Node
+from .ast_nodes import Node, Num, BinOp, Neg
 from .errors import ParseError
 from .lexer import Token, tokenize
 
@@ -55,7 +55,33 @@ class Parser:
     def parse_expr(self) -> Node:
         # TODO: implement your grammar, starting from the lowest-precedence
         # level (let / if / fun, then or, and, not, comparison, ...).
-        raise NotImplementedError("parser not implemented yet")
+        return self.parse_unary()
+
+    def parse_unary(self) -> Node:
+        # Unary = "-" Unary | Power
+        if self.match("OP", "-"):
+            return Neg(self.parse_unary())
+        return self.parse_power()
+
+    def parse_power(self) -> Node:
+        # Left associative - First take number until figure outing the ^.
+        # After that, take next number also and move that to left side.
+        left = self.parse_factor()
+        while self.match("OP", "^"):
+            right = self.parse_factor()
+            left = BinOp("^", left, right)
+        return left
+
+    def parse_factor(self) -> Node:
+        if self.check("INT"):
+            tok = self.advance()
+            return Num(int(tok.value))
+        if self.match("OP", "("):
+            node = self.parse_expr()
+            self.expect("OP", ")")
+            return node
+        tok = self.peek()
+        raise ParseError(tok.line, tok.col, "an expression")
 
 
 def parse(source: str) -> Node:
