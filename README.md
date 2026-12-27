@@ -1,31 +1,91 @@
-# MiniLang starter kit (Python)
+# MiniLang
 
-MCS2301 Principles of Programming Languages. Python 3.10 or later, standard library only.
+MCS2301 Principles of Programming Languages, group assignment. MiniLang is a small expression language with a hand-written parser, a type checker and an interpreter that supports static and dynamic scoping.
 
-## What is provided
+Requires Python 3.10 or later. Standard library only, so there is nothing to install or build.
 
-| File | Contents |
+## Group members
+
+| Name | Index number |
 |---|---|
-| `minilang.py` | Command-line entry point (`run`, `ast`, `check`), already in the required format |
-| `minilang_kit/lexer.py` | Complete lexer with line:column positions and `#` comments |
-| `minilang_kit/ast_nodes.py` | AST node classes; `sexp()` prints the required S-expression |
-| `minilang_kit/errors.py` | `ParseError`, `TypeCheckError`, `RuntimeErrorML`, which print the required one-line messages |
-| `minilang_kit/parser.py` | Parser skeleton with token helpers (`peek`, `match`, `expect`); **you write the grammar methods** |
-| `minilang_kit/typechecker.py` | **To be written** (Task 3) |
-| `minilang_kit/interpreter.py` | **To be written** (Task 4) |
-| `run_tests.py` | Test runner; also writes `results.txt` |
-| `tests/public/` | The five public test programs |
+| N.D. Karunatilleke | 25440275 |
+| C.S.P. Silva | 25440401 |
 
-You may extend or replace any of these files.
+Video (unlisted YouTube): TODO: add URL
 
-## Commands
+## Variant
 
-    python minilang.py ast FILE
-    python minilang.py check FILE
-    python minilang.py run FILE --scope=static
-    python minilang.py run FILE --scope=dynamic
+| Digit | Value | Taken from | Extra construct |
+|---|---|---|---|
+| d1 | 5 | 25440275 | A: unary minus, `-e` |
+| d2 | 1 | 25440401 | B: modulo, `e1 % e2` |
 
-Until you implement a part, the command prints `NOT IMPLEMENTED: ...`.
+- d1 is odd, so `^` is left-associative: `2 ^ 3 ^ 2` = 64.
+- Unary minus binds tighter than `*` `/` `%` but looser than `^`: `-2 ^ 2` = -4.
+- `%` has the same level and associativity as `*` and `/`. The result takes the sign of the left operand: `(0 - 7) % 2` = -1.
+
+## Status
+
+| Part | File | State |
+|---|---|---|
+| Grammar | `grammar.ebnf` | Written |
+| Parse trees | `parse_tree.txt` | To be redone for the three required sentences |
+| Lexer | `minilang_kit/lexer.py` | Complete (starter kit) |
+| Parser | `minilang_kit/parser.py` | Not started |
+| Type checker | `minilang_kit/typechecker.py` | Not started |
+| Interpreter | `minilang_kit/interpreter.py` | Not started |
+| Our own tests | `tests/` | Not started |
+
+Until a part is implemented, its command prints `NOT IMPLEMENTED: ...`.
+
+## Usage
+
+    python minilang.py ast FILE                   # print the AST as an S-expression
+    python minilang.py check FILE                 # print OK or the type error
+    python minilang.py run FILE --scope=static    # evaluate with static scoping
+    python minilang.py run FILE --scope=dynamic   # evaluate with dynamic scoping
+
+Errors are printed on one line:
+
+    PARSE ERROR at <line>:<col>: expected <token>
+    TYPE ERROR: <message>
+    RUNTIME ERROR: <message>
+
+## Running the tests
+
+    python run_tests.py                 # every .ml file under tests/
+    python run_tests.py tests/public    # the public tests only
+
+The runner prints PASS or FAIL for each expectation and writes every command and its actual output to `results.txt`.
+
+To run each public test by hand:
+
+    # 01: arithmetic precedence
+    python minilang.py ast tests/public/01_arithmetic.ml
+    python minilang.py check tests/public/01_arithmetic.ml
+    python minilang.py run tests/public/01_arithmetic.ml --scope=static
+    python minilang.py run tests/public/01_arithmetic.ml --scope=dynamic
+
+    # 02: let, if, comparison and boolean operators
+    python minilang.py ast tests/public/02_let_if.ml
+    python minilang.py check tests/public/02_let_if.ml
+    python minilang.py run tests/public/02_let_if.ml --scope=static
+    python minilang.py run tests/public/02_let_if.ml --scope=dynamic
+
+    # 03: static and dynamic scoping give different results
+    python minilang.py ast tests/public/03_scoping.ml
+    python minilang.py check tests/public/03_scoping.ml
+    python minilang.py run tests/public/03_scoping.ml --scope=static
+    python minilang.py run tests/public/03_scoping.ml --scope=dynamic
+
+    # 04: type error
+    python minilang.py ast tests/public/04_type_error.ml
+    python minilang.py check tests/public/04_type_error.ml
+
+    # 05: parse error
+    python minilang.py ast tests/public/05_parse_error.ml
+
+TODO: add the commands for our own tests.
 
 ## Writing test programs
 
@@ -37,15 +97,17 @@ Put the expected output in comments at the top of each `.ml` file, one line per 
     # expect dynamic: 7
     1 + 2 * 3
 
-Keys are `ast`, `check`, `static` and `dynamic`. For errors, the expected text only has to be the start of the output, so `# expect check: TYPE ERROR` accepts any type-error message, and `# expect ast: PARSE ERROR at 3:11` accepts any wording of the expected token. Comment lines count when line numbers are reported.
+For errors, the expected text only has to be the start of the output, so `# expect check: TYPE ERROR` accepts any type-error message. Comment lines count when line numbers are reported.
 
-## Running the tests
+## Files
 
-    python run_tests.py                 # every .ml file under tests/
-    python run_tests.py tests/public    # one folder only
-
-The runner prints PASS or FAIL for each expectation and writes every command and its actual output to `results.txt`, which you submit in your repository.
-
-## Variant notes
-
-Your group implements two extra constructs (A from d1, B from d2; see the assignment sheet). The lexer already produces the tokens for every variant (`%`, `<=`, `!=`, `,` and `-`). The words `xor` and `max` come out as `IDENT` tokens; add the one you need to `VARIANT_KEYWORDS` in `lexer.py` if you want it treated as a keyword. `Neg` and `Max` nodes are provided for variants 0/5 and 2/7; the other variants use `BinOp`.
+| File | Contents |
+|---|---|
+| `minilang.py` | Command-line entry point |
+| `minilang_kit/` | Lexer, AST nodes, errors, parser, type checker and interpreter |
+| `grammar.ebnf` | MiniLang grammar |
+| `parse_tree.txt` | Parse trees of the three test sentences, one per line |
+| `variant.txt` | Variant digits d1 and d2 |
+| `tests/` | Test programs; the provided ones are in `tests/public/` |
+| `run_tests.py` | Test runner |
+| `results.txt` | Actual output of all tests, generated by `run_tests.py` |
