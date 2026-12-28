@@ -5,7 +5,7 @@ in the required format. Write one parse_... method per nonterminal of your
 grammar (grammar.ebnf), and rewrite left-recursive rules as loops
 (left-associative) or right recursion (right-associative).
 """
-from .ast_nodes import Node, Num, BinOp, Neg, Bool, Call, Var
+from .ast_nodes import (Node, Num, Bool, Var, BinOp, Not, Neg, Let, If, FunDef, Call)
 from .errors import ParseError
 from .lexer import Token, tokenize
 
@@ -53,8 +53,75 @@ class Parser:
         return node
 
     def parse_expr(self) -> Node:
-        # level (let / if / fun, then or, and, not, comparison, ...).
-        return self.parse_sum()
+        if self.match("KEYWORD", "let"):
+            if self.match("KEYWORD", "fun"):
+                return self.parse_fun()
+            return self.parse_let()
+        if self.match("KEYWORD", "if"):
+            return self.parse_if()
+        return self.parse_or()
+
+    def parse_let(self) -> Node:
+        # "let" IDENT "=" Expr "in" Expr ("let" is already consumed)
+        name = self.expect("IDENT").value
+        self.expect("OP", "=")
+        value = self.parse_expr()
+        self.expect("KEYWORD", "in")
+        body = self.parse_expr()
+        return Let(name, value, body)
+
+    def parse_fun(self) -> Node:
+        # "let" "fun" IDENT "(" IDENT ")" "=" Expr "in" Expr
+        # ("let" and "fun" are already consumed)
+        name = self.expect("IDENT").value
+        self.expect("OP", "(")
+        param = self.expect("IDENT").value
+        self.expect("OP", ")")
+        self.expect("OP", "=")
+        body = self.parse_expr()
+        self.expect("KEYWORD", "in")
+        rest = self.parse_expr()
+        return FunDef(name, param, body, rest)
+
+    def parse_if(self) -> Node:
+        # "if" Expr "then" Expr "else" Expr ("if" is already consumed)
+        cond = self.parse_expr()
+        self.expect("KEYWORD", "then")
+        then_branch = self.parse_expr()
+        self.expect("KEYWORD", "else")
+        else_branch = self.parse_expr()
+        return If(cond, then_branch, else_branch)
+
+    def parse_or(self) -> Node:
+        # Or = Or "or" And | And, as a loop
+        left = self.parse_and()
+        while self.match("KEYWORD", "or"):
+            right = self.parse_and()
+            left = BinOp("or", left, right)
+        return left
+
+    def parse_and(self) -> Node:
+        # And = And "and" Not | Not, as a loop
+        left = self.parse_not()
+        while self.match("KEYWORD", "and"):
+            right = self.parse_not()
+            left = BinOp("and", left, right)
+        return left
+
+    def parse_not(self) -> Node:
+        # Not = "not" Not | Compare
+        if self.match("KEYWORD", "not"):
+            return Not(self.parse_not())
+        return self.parse_compare()
+
+    def parse_compare(self) -> Node:
+        # Compare = Sum ( "<" | "==" ) Sum | Sum (cannot be chained)
+        left = self.parse_sum()
+        if self.check("OP", "<") or self.check("OP", "=="):
+            op = self.advance().value
+            right = self.parse_sum()
+            return BinOp(op, left, right)
+        return left
 
     def parse_sum(self) -> Node:
         # Sum = Sum ( "+" | "-" ) Term | Term, as a loop
