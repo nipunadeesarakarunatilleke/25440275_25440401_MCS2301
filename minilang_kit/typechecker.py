@@ -21,16 +21,12 @@ def type_var(node: Var, env: dict[str, str]) -> str:
         raise TypeCheckError(f"function '{node.name}' used as a value")
     return env[node.name]
 
-def type_of(node: Node, env: dict[str, str]) -> str:
-    # TODO: one case per node type
-    raise NotImplementedError("type checker not implemented yet")
-
 def type_binop(node: BinOp, env: dict[str, str]) -> str:
     if node.op in ("and", "or"):
         operand, result = BOOL, BOOL
     elif node.op in ("<", "=="):
         operand, result = INT, BOOL
-    else:                               # + - * / % ^
+    else:                               
         operand, result = INT, INT
     expect_type(node.left, env, operand, f"left operand of '{node.op}'")
     expect_type(node.right, env, operand, f"right operand of '{node.op}'")
@@ -61,6 +57,31 @@ def type_call(node: Call, env: dict[str, str]) -> str:
         raise TypeCheckError(f"'{node.name}' is not a function")
     expect_type(node.arg, env, INT, f"argument of '{node.name}'")
     return INT
+
+def type_of(node: Node, env: dict[str, str]) -> str:
+    if isinstance(node, Num):
+        return INT
+    if isinstance(node, Bool):
+        return BOOL
+    if isinstance(node, Var):
+        return type_var(node, env)
+    if isinstance(node, Neg):
+        expect_type(node.expr, env, INT, "operand of unary '-'")
+        return INT
+    if isinstance(node, Not):
+        expect_type(node.expr, env, BOOL, "operand of 'not'")
+        return BOOL
+    if isinstance(node, BinOp):
+        return type_binop(node, env)
+    if isinstance(node, If):
+        return type_if(node, env)
+    if isinstance(node, Let):
+        return type_let(node, env)
+    if isinstance(node, FunDef):
+        return type_fun(node, env)
+    if isinstance(node, Call):
+        return type_call(node, env)
+    raise TypeError(f"unknown node: {node!r}")   
 
 def check(node: Node) -> str:
     return type_of(node, {})
