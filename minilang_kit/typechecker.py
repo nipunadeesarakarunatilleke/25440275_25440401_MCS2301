@@ -25,6 +25,25 @@ def type_of(node: Node, env: dict[str, str]) -> str:
     # TODO: one case per node type
     raise NotImplementedError("type checker not implemented yet")
 
+def type_binop(node: BinOp, env: dict[str, str]) -> str:
+    if node.op in ("and", "or"):
+        operand, result = BOOL, BOOL
+    elif node.op in ("<", "=="):
+        operand, result = INT, BOOL
+    else:                               # + - * / % ^
+        operand, result = INT, INT
+    expect_type(node.left, env, operand, f"left operand of '{node.op}'")
+    expect_type(node.right, env, operand, f"right operand of '{node.op}'")
+    return result
+
+def type_if(node: If, env: dict[str, str]) -> str:
+    expect_type(node.cond, env, BOOL, "condition of 'if'")
+    then_type = type_of(node.then_branch, env)
+    else_type = type_of(node.else_branch, env)
+    if then_type != else_type:
+        raise TypeCheckError("branches of 'if' have different types: "
+                             f"{then_type} and {else_type}")
+    return then_type
 
 def check(node: Node) -> str:
     return type_of(node, {})
