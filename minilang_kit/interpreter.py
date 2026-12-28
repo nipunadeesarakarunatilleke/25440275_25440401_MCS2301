@@ -7,8 +7,15 @@ Integer division rounds toward zero, so (0 - 7) / 2 is -3. Python's // rounds
 down (-7 // 2 is -4), so do not use it directly for negative operands.
 A negative exponent in ^ is a run-time error.
 """
-from .ast_nodes import Node
-from .errors import RuntimeErrorML  # noqa: F401  (you will need it)
+from dataclasses import dataclass
+
+from .ast_nodes import (Node)
+
+@dataclass
+class Closure:
+    param: str
+    body: Node
+    env: dict
 
 
 def evaluate(node: Node, env: dict, scope: str):
