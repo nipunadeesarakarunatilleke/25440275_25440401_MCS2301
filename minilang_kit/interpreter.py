@@ -9,7 +9,7 @@ A negative exponent in ^ is a run-time error.
 """
 from dataclasses import dataclass
 
-from .ast_nodes import (Node)
+from .ast_nodes import (BinOp, If, Let, Node, Var)
 from .errors import RuntimeErrorML
 
 @dataclass
@@ -45,6 +45,47 @@ def power(a: int, b: int) -> int:
     if b < 0:
         raise RuntimeErrorML("negative exponent")
     return a ** b
+
+def eval_binop(node: BinOp, env: dict, scope: str):
+    if node.op == "and":
+        return eval_bool(node.left, env, scope) and eval_bool(node.right, env, scope)
+    if node.op == "or":
+        return eval_bool(node.left, env, scope) or eval_bool(node.right, env, scope)
+
+    a = eval_int(node.left, env, scope)
+    b = eval_int(node.right, env, scope)
+    if node.op == "+":
+        return a + b
+    if node.op == "-":
+        return a - b
+    if node.op == "*":
+        return a * b
+    if node.op == "/":
+        return divide(a, b)
+    if node.op == "%":
+        return remainder(a, b)
+    if node.op == "^":
+        return power(a, b)
+    if node.op == "<":
+        return a < b
+    if node.op == "==":
+        return a == b
+    raise ValueError(f"unknown operator: {node.op}")    
+
+def eval_var(node: Var, env: dict):
+    value = env[node.name]              
+    if isinstance(value, Closure):      
+        raise RuntimeErrorML(f"function '{node.name}' used as a value")
+    return value
+
+def eval_if(node: If, env: dict, scope: str):
+    if eval_bool(node.cond, env, scope):
+        return evaluate(node.then_branch, env, scope)
+    return evaluate(node.else_branch, env, scope)
+
+def eval_let(node: Let, env: dict, scope: str):
+    value = evaluate(node.value, env, scope)
+    return evaluate(node.body, {**env, node.name: value}, scope)
 
 def evaluate(node: Node, env: dict, scope: str):
     # TODO: one case per node type. Under static scoping a function value
