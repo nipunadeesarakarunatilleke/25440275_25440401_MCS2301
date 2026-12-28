@@ -45,5 +45,22 @@ def type_if(node: If, env: dict[str, str]) -> str:
                              f"{then_type} and {else_type}")
     return then_type
 
+def type_let(node: Let, env: dict[str, str]) -> str:
+    value_type = type_of(node.value, env)
+    return type_of(node.body, {**env, node.name: value_type})
+
+def type_fun(node: FunDef, env: dict[str, str]) -> str:
+    expect_type(node.body, {**env, node.param: INT}, INT,
+                f"body of function '{node.name}'")
+    return type_of(node.rest, {**env, node.name: FUN})
+
+def type_call(node: Call, env: dict[str, str]) -> str:
+    if node.name not in env:
+        raise TypeCheckError(f"undeclared function '{node.name}'")
+    if env[node.name] != FUN:
+        raise TypeCheckError(f"'{node.name}' is not a function")
+    expect_type(node.arg, env, INT, f"argument of '{node.name}'")
+    return INT
+
 def check(node: Node) -> str:
     return type_of(node, {})
