@@ -10,6 +10,7 @@ A negative exponent in ^ is a run-time error.
 from dataclasses import dataclass
 
 from .ast_nodes import (Node)
+from .errors import RuntimeErrorML
 
 @dataclass
 class Closure:
@@ -17,6 +18,28 @@ class Closure:
     body: Node
     env: dict
 
+def eval_int(node: Node, env: dict, scope: str) -> int:
+    value = evaluate(node, env, scope)
+    if isinstance(value, bool):         
+        raise RuntimeErrorML("expected an integer, found a boolean")
+    return value
+
+def eval_bool(node: Node, env: dict, scope: str) -> bool:
+    value = evaluate(node, env, scope)
+    if not isinstance(value, bool):
+        raise RuntimeErrorML("expected a boolean, found an integer")
+    return value
+
+def divide(a: int, b: int) -> int:
+    if b == 0:
+        raise RuntimeErrorML("division by zero")
+    quotient = abs(a) // abs(b)
+    return quotient if (a < 0) == (b < 0) else -quotient
+
+def remainder(a: int, b: int) -> int:
+    if b == 0:
+        raise RuntimeErrorML("modulo by zero")
+    return a - b * divide(a, b)
 
 def evaluate(node: Node, env: dict, scope: str):
     # TODO: one case per node type. Under static scoping a function value
