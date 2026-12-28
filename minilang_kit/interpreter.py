@@ -9,7 +9,7 @@ A negative exponent in ^ is a run-time error.
 """
 from dataclasses import dataclass
 
-from .ast_nodes import (BinOp, If, Let, Node, Var, FunDef, Call)
+from .ast_nodes import (BinOp, If, Let, Node, Var, FunDef, Call, Neg)
 from .errors import RuntimeErrorML
 
 @dataclass
@@ -103,10 +103,13 @@ def eval_call(node: Call, env: dict, scope: str):
         raise RuntimeErrorML("too many nested calls") from None
 
 def evaluate(node: Node, env: dict, scope: str):
-    # TODO: one case per node type. Under static scoping a function value
-    # must remember its defining environment (a closure); under dynamic
-    # scoping the body is evaluated in the environment at the call.
-    raise NotImplementedError("interpreter not implemented yet")
+    if isinstance(node, Neg):
+        return -eval_int(node.expr, env, scope)
+    if isinstance(node, FunDef):
+        return eval_fun(node, env, scope)
+    if isinstance(node, Call):
+        return eval_call(node, env, scope)
+    raise TypeError(f"unknown node: {node!r}")
 
 
 def format_value(value) -> str:
