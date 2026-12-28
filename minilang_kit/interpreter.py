@@ -41,6 +41,11 @@ def remainder(a: int, b: int) -> int:
         raise RuntimeErrorML("modulo by zero")
     return a - b * divide(a, b)
 
+def power(a: int, b: int) -> int:
+    if b < 0:
+        raise RuntimeErrorML("negative exponent")
+    return a ** b
+
 def evaluate(node: Node, env: dict, scope: str):
     # TODO: one case per node type. Under static scoping a function value
     # must remember its defining environment (a closure); under dynamic
