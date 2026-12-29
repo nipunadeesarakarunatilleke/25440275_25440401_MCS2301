@@ -20,7 +20,7 @@ Unlisted YouTube video: https://youtu.be/IxJRVFuQlQA
 | d1 | 5 | 25440275 | A: unary minus, `-e` |
 | d2 | 1 | 25440401 | B: modulo, `e1 % e2` |
 
-- d1 is odd, so `^` is left-associative: `2 ^ 3 ^ 2` = 64.
+- d1 is odd, so `^` is left-associative: `2 ^ 3 ^ 2` = 64. 
 - Unary minus binds tighter than `*` `/` `%` but looser than `^`: `-2 ^ 2` = -4.
 - `%` has the same level and associativity as `*` and `/`. The result takes the sign of the left operand: `(0 - 7) % 2` = -1.
 
