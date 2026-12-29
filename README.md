@@ -11,7 +11,7 @@ MCS2301 Principles of Programming Languages, group assignment. MiniLang is a sma
 
 ## Video
 
-Unlisted YouTube video: TODO: add URL
+Unlisted YouTube video: https://youtu.be/IxJRVFuQlQA
 
 ## Variant
 
